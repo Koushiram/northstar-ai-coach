@@ -1335,7 +1335,7 @@ if (authReady && !viewer) {
                       {completedCount}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      of {priorities.length} done
+                      of {safePriorities.length} done
                     </span>
                   </div>
                   <p className="mt-1 truncate text-[11px] text-muted-foreground">
@@ -1511,7 +1511,7 @@ if (authReady && !viewer) {
                           <div>
                             <CardTitle className="text-base">Today’s priorities</CardTitle>
                             <CardDescription className="text-xs">
-                              {completedCount} of {priorities.length} complete · {viewer ? 'Synced' : 'Local mode'}
+                              {completedCount} of {safePriorities.length} complete · {viewer ? 'Synced' : 'Local mode'}
                             </CardDescription>
                           </div>
                         </div>
@@ -1606,7 +1606,7 @@ if (authReady && !viewer) {
                             </div>
                           );
                         })}
-                        {!priorities.length && (
+                        {!safePriorities.length && (
                           <p className="py-6 text-center text-sm text-muted-foreground">
                             No priorities yet. Click + above or ask Northstar to add a task.
                           </p>
@@ -1623,7 +1623,7 @@ if (authReady && !viewer) {
                           <div>
                             <CardTitle className="text-base">Today’s rhythm</CardTitle>
                             <CardDescription className="text-xs">
-                              {planItems.length
+                              {(Array.isArray(planItems) ? planItems : []).length
                                 ? `${planItems.length} scheduled blocks`
                                 : 'Time-blocked flow'}
                             </CardDescription>
@@ -1639,14 +1639,14 @@ if (authReady && !viewer) {
                           >
                             {generatingPlan
                               ? 'Planning…'
-                              : planItems.length
+                              : (Array.isArray(planItems) ? planItems : []).length
                                 ? 'Replan'
                                 : 'Generate'}
                           </Button>
                         </CardAction>
                       </CardHeader>
                       <CardContent className="space-y-3">
-                        {(planItems.length ? planItems : timeline).map((item) => (
+                        {((Array.isArray(planItems) ? planItems : []).length ? planItems : (Array.isArray(timeline) ? timeline : [])).map((item) => (
                           <div
                             key={`${item.time}-${item.title}`}
                             className="grid grid-cols-[48px_12px_1fr] items-start gap-3"
