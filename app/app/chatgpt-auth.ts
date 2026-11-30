@@ -8,11 +8,7 @@ export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const email = requestHeaders.get('oai-authenticated-user-email');
 
   if (!userId || !email) {
-    return {
-      userId: 'koushiram-local-user',
-      email: 'koushiram@northstar.local',
-      displayName: 'Koushiram',
-    };
+    return null;
   }
 
   const encodedName = requestHeaders.get('oai-authenticated-user-full-name');

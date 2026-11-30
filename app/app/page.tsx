@@ -93,6 +93,87 @@ function WheelSelect({
   options: number[];
   suffix: string;
 }) {
+  if (authReady && !viewer) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 text-foreground">
+        <Card className="apple-glass-card w-full max-w-md rounded-2xl border p-2">
+          <CardHeader className="space-y-2 pb-4">
+            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <Sparkles className="size-4 text-primary" />
+              Northstar AI Coach
+            </div>
+            <CardTitle className="text-2xl font-semibold tracking-tight">
+              {authMode === 'signup' ? 'Create your account' : 'Welcome back'}
+            </CardTitle>
+            <CardDescription>
+              {authMode === 'signup'
+                ? 'Start fresh with your own personal coaching workspace.'
+                : 'Sign in to open your personal workspace.'}
+            </CardDescription>
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 pt-1">
+              <button
+                type="button"
+                onClick={() => { setAuthMode('signup'); setAuthError(''); }}
+                className={`rounded-lg py-1.5 text-sm font-medium transition ${authMode === 'signup' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                Create new account
+              </button>
+              <button
+                type="button"
+                onClick={() => { setAuthMode('signin'); setAuthError(''); }}
+                className={`rounded-lg py-1.5 text-sm font-medium transition ${authMode === 'signin' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                Sign in
+              </button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLocalAuthSubmit} className="space-y-4">
+              {authMode === 'signup' && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Full name</label>
+                  <Input
+                    type="text"
+                    placeholder="Enter your name"
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium">Email</label>
+                <Input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium">Password</label>
+                <Input
+                  type="password"
+                  placeholder="Enter a password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                />
+              </div>
+              {authError && (
+                <p className="text-sm text-destructive">{authError}</p>
+              )}
+              <Button type="submit" className="w-full">
+                {authMode === 'signup' ? 'Create new account' : 'Sign in'}
+                <ArrowRight className="ml-1.5 size-4" />
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-gradient-to-b from-muted/50 via-background to-muted/50 shadow-inner">
       <select
@@ -234,7 +315,7 @@ export default function Home() {
   const [priorities, setPriorities] = useState<Priority[]>(demoPriorities);
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [profilePrefs, setProfilePrefs] = useState({
-    displayName: 'Koushiram',
+    displayName: '',
     email: '',
     location: 'Tiruchirappalli, India',
     tagline: 'Building with clarity & momentum',
@@ -301,6 +382,69 @@ export default function Home() {
     } catch {}
   };
   const [authReady, setAuthReady] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signup');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+
+  const handleLocalAuthSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    const trimmedEmail = authEmail.trim();
+    const trimmedName = authName.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setAuthError('Please enter a valid email address.');
+      return;
+    }
+    if (authMode === 'signup' && !trimmedName) {
+      setAuthError('Please enter your name to create an account.');
+      return;
+    }
+    try {
+      const storedRaw = window.localStorage.getItem('northstar_accounts');
+      const accounts: Record<string, { userId: string; displayName: string; email: string }> =
+        storedRaw ? JSON.parse(storedRaw) : {};
+      const key = trimmedEmail.toLowerCase();
+
+      let account = accounts[key];
+      if (authMode === 'signup') {
+        account = {
+          userId: account?.userId || 'user_' + crypto.randomUUID().slice(0, 8),
+          displayName: trimmedName,
+          email: trimmedEmail,
+        };
+        accounts[key] = account;
+      } else if (!account) {
+        account = {
+          userId: 'user_' + crypto.randomUUID().slice(0, 8),
+          displayName: trimmedName || trimmedEmail.split('@')[0],
+          email: trimmedEmail,
+        };
+        accounts[key] = account;
+      }
+
+      window.localStorage.setItem('northstar_accounts', JSON.stringify(accounts));
+      window.localStorage.setItem('northstar_active_session', JSON.stringify(account));
+      setProfilePrefs((prev) => {
+        const updated = { ...prev, displayName: account.displayName, email: account.email };
+        try { window.localStorage.setItem('northstar_profile_prefs', JSON.stringify(updated)); } catch {}
+        return updated;
+      });
+      setViewer(account);
+      setAuthPassword('');
+    } catch {
+      setAuthError('Could not save account session in browser storage.');
+    }
+  };
+
+  const handleSignOut = () => {
+    try {
+      window.localStorage.removeItem('northstar_active_session');
+    } catch {}
+    setViewer(null);
+    setAuthError('');
+  };
   const [addingTask, setAddingTask] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [savingTask, setSavingTask] = useState(false);
@@ -387,9 +531,21 @@ export default function Home() {
     const load = async () => {
       const meResponse = await fetch('/api/me', { cache: 'no-store' });
       const me = (await meResponse.json()) as { user: Viewer | null };
-      setViewer(me.user);
+      let resolvedUser: Viewer | null = me.user;
+      if (!resolvedUser) {
+        try {
+          const activeRaw = window.localStorage.getItem('northstar_active_session');
+          if (activeRaw) {
+            const parsedSession = JSON.parse(activeRaw) as Viewer;
+            if (parsedSession?.userId && parsedSession?.email) {
+              resolvedUser = parsedSession;
+            }
+          }
+        } catch {}
+      }
+      setViewer(resolvedUser);
       setAuthReady(true);
-      if (!me.user) return;
+      if (!resolvedUser) return;
       await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -507,8 +663,8 @@ export default function Home() {
     Boolean(priority.completed),
   ).length;
   const topOpenPriority = priorities.find((priority) => !priority.completed);
-  const effectiveName = (profilePrefs.displayName || '').trim() || viewer?.displayName || 'Koushiram';
-  const firstName = effectiveName.split(/\s|@/)[0] || 'Koushiram';
+  const effectiveName = (profilePrefs.displayName || '').trim() || viewer?.displayName || viewer?.email || 'there';
+  const firstName = effectiveName.split(/\s|@/)[0] || 'there';
   const initials =
     effectiveName
       .split(/\s|@/)
@@ -2269,7 +2425,7 @@ export default function Home() {
                         size="sm"
                         onClick={() => {
                           const defaults = {
-                            displayName: viewer?.displayName || 'Koushiram',
+                            displayName: viewer?.displayName || '',
                             email: viewer?.email || '',
                             location: 'Tiruchirappalli, India',
                             tagline: 'Building with clarity & momentum',
@@ -2293,12 +2449,13 @@ export default function Home() {
                         Reset Defaults
                       </Button>
                       {viewer ? (
-                        <a
-                          href="/api/auth/logout"
-                          className="inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium hover:bg-muted"
+                        <button
+                          type="button"
+                          onClick={handleSignOut}
+                          className="inline-flex h-9 cursor-pointer items-center rounded-lg border px-3 text-sm font-medium hover:bg-muted"
                         >
                           Sign out
-                        </a>
+                        </button>
                       ) : (
                         <a
                           href="/signin-with-chatgpt?return_to=%2F"
