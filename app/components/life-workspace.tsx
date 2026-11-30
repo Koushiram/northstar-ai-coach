@@ -253,21 +253,24 @@ export function LifeWorkspace({
   const budgetPct = data.account.monthlyBudgetCents
     ? Math.min(100, (spent / data.account.monthlyBudgetCents) * 100)
     : 0;
-  const recentExpenses = data.expenses.slice(0, 10);
+  const safeExpenses = Array.isArray(data?.expenses) ? data.expenses : [];
+  const safeHealthLogs = Array.isArray(data?.healthLogs) ? safeHealthLogs : [];
+  const safeGoals = Array.isArray(data?.goals) ? safeGoals : [];
+  const recentExpenses = safeExpenses.slice(0, 10);
 
   const todayStr = day();
-  const todayMeals = data.healthLogs.filter(
+  const todayMeals = safeHealthLogs.filter(
     (x) => x.kind === 'meal' && x.logDate === todayStr,
   );
   const todayProtein = todayMeals.reduce((s, x) => s + (x.proteinGrams || 0), 0);
   const todayCalories = todayMeals.reduce((s, x) => s + (x.calories || 0), 0);
-  const weekWorkouts = data.healthLogs
+  const weekWorkouts = safeHealthLogs
     .filter((x) => x.kind === 'workout')
     .slice(0, 7).length;
-  const todayWaterMl = data.healthLogs
+  const todayWaterMl = safeHealthLogs
     .filter((x) => x.kind === 'water' && x.logDate === todayStr)
     .reduce((s, x) => s + (x.durationMinutes || 0), 0);
-  const todaySteps = data.healthLogs
+  const todaySteps = safeHealthLogs
     .filter((x) => x.kind === 'steps' && x.logDate === todayStr)
     .reduce((s, x) => s + (x.durationMinutes || 0), 0);
 
@@ -695,7 +698,7 @@ export function LifeWorkspace({
           </Card>
 
           <div className="grid gap-4 md:grid-cols-2">
-            {data.goals.map((x) => {
+            {safeGoals.map((x) => {
               const pct = Math.min(
                 100,
                 Math.round(
@@ -1079,13 +1082,13 @@ export function LifeWorkspace({
                       variant="secondary"
                       className="bg-primary/10 text-primary"
                     >
-                      {data.healthLogs.filter((x) => x.kind === kind).length}{' '}
+                      {safeHealthLogs.filter((x) => x.kind === kind).length}{' '}
                       entries
                     </Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {data.healthLogs
+                  {safeHealthLogs
                     .filter((x) => x.kind === kind)
                     .slice(0, 6)
                     .map((x) => (
@@ -1113,7 +1116,7 @@ export function LifeWorkspace({
                         }
                       />
                     ))}
-                  {!data.healthLogs.some((x) => x.kind === kind) && (
+                  {!safeHealthLogs.some((x) => x.kind === kind) && (
                     <Empty
                       text={
                         kind === 'workout'
@@ -1292,7 +1295,7 @@ export function LifeWorkspace({
               icon={Target}
               label="Active goals"
               value={String(
-                data.goals.filter((x) => x.status === 'active').length,
+                safeGoals.filter((x) => x.status === 'active').length,
               )}
               note="Tracked outcomes"
             />
@@ -1398,7 +1401,7 @@ function VisualAnalytics({
       .sort((a, b) => b.value - a.value)
       .slice(0, 6);
   }, [data.expenses]);
-  const goalData = data.goals.slice(0, 6).map((x) => ({
+  const goalData = safeGoals.slice(0, 6).map((x) => ({
     name: x.title.length > 18 ? `${x.title.slice(0, 18)}…` : x.title,
     progress: Math.min(
       100,

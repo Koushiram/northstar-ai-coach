@@ -579,10 +579,11 @@ export default function Home() {
     setSavingTask(false);
   };
 
-  const completedCount = priorities.filter((priority) =>
+  const safePriorities = Array.isArray(priorities) ? priorities : [];
+  const completedCount = safePriorities.filter((priority) =>
     Boolean(priority.completed),
   ).length;
-  const topOpenPriority = priorities.find((priority) => !priority.completed);
+  const topOpenPriority = safePriorities.find((priority) => !priority.completed);
   const effectiveName = (profilePrefs.displayName || '').trim() || viewer?.displayName || viewer?.email || 'there';
   const firstName = effectiveName.split(/\s|@/)[0] || 'there';
   const initials =
@@ -1028,26 +1029,29 @@ export default function Home() {
     setCoachOpen(false);
   };
 
-  const monthSpent = expenses.reduce((sum, item) => sum + item.amountCents, 0);
+  const safeExpenses = Array.isArray(expenses) ? expenses : [];
+  const safeGoals = Array.isArray(goals) ? goals : [];
+  const safeHealthLogs = Array.isArray(healthLogs) ? healthLogs : [];
+  const monthSpent = safeExpenses.reduce((sum, item) => sum + (item?.amountCents ?? 0), 0);
   const budgetUsed = account.monthlyBudgetCents
     ? Math.min(100, Math.round((monthSpent / account.monthlyBudgetCents) * 100))
     : 0;
   const todayKey = new Date().toLocaleDateString('en-CA');
-  const todayExpenses = expenses
+  const todayExpenses = safeExpenses
     .filter((item) => item.spentOn === todayKey)
-    .reduce((sum, item) => sum + item.amountCents, 0);
+    .reduce((sum, item) => sum + (item?.amountCents ?? 0), 0);
   const safeToSpend = Math.max(0, account.balanceCents - monthSpent);
-  const activeGoals = goals.filter((g) => g.status === "active");
-  const todayWaterMl = healthLogs
+  const activeGoals = safeGoals.filter((g) => g.status === "active");
+  const todayWaterMl = safeHealthLogs
     .filter((l) => l.kind === "water" && l.logDate === todayKey)
     .reduce((s, l) => s + (l.durationMinutes ?? 0), 0);
-  const todaySteps = healthLogs
+  const todaySteps = safeHealthLogs
     .filter((l) => l.kind === "steps" && l.logDate === todayKey)
     .reduce((s, l) => s + (l.durationMinutes ?? 0), 0);
-  const todayProtein = healthLogs
+  const todayProtein = safeHealthLogs
     .filter((l) => l.kind === "meal" && l.logDate === todayKey)
     .reduce((s, l) => s + (l.proteinGrams ?? 0), 0);
-  const weekWorkouts = healthLogs.filter((l) => l.kind === "workout").slice(0, 7).length;
+  const weekWorkouts = safeHealthLogs.filter((l) => l.kind === "workout").slice(0, 7).length;
 
 if (authReady && !viewer) {
     return (
