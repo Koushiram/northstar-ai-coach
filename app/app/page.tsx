@@ -1262,13 +1262,13 @@ export default function Home() {
                   <MessageCircle className="size-4" />
                 </button>
                 {authReady && !viewer ? (
-                  <a
-                    href="/signin-with-chatgpt?return_to=%2F"
-                    target="_top"
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-white/40 bg-[#11442B]/90 px-4 text-sm font-medium text-white shadow-[0_8px_20px_-8px_rgba(17,68,43,0.5),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition hover:bg-[#11442B]"
-                  >
-                    <LogIn className="size-4" /> Sign in
-                  </a>
+                  <button
+    type="button"
+    onClick={() => { handleSignOut(); setAuthMode('signin'); }}
+    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/40 bg-[#11442B]/90 px-4 text-sm font-medium text-white shadow-[0_8px_20px_-8px_rgba(17,68,43,0.5),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition hover:bg-[#11442B]"
+  >
+    <LogIn className="size-4" /> Sign in
+  </button>
                 ) : (
                   <button
                     type="button"
@@ -2457,13 +2457,13 @@ export default function Home() {
                           Sign out
                         </button>
                       ) : (
-                        <a
-                          href="/signin-with-chatgpt?return_to=%2F"
-                          target="_top"
-                          className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground"
-                        >
-                          <LogIn className="size-4" /> Sign in
-                        </a>
+                        <button
+    type="button"
+    onClick={() => { handleSignOut(); setAuthMode('signin'); }}
+    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/40 bg-[#11442B]/90 px-4 text-sm font-medium text-white shadow-[0_8px_20px_-8px_rgba(17,68,43,0.5),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition hover:bg-[#11442B]"
+  >
+    <LogIn className="size-4" /> Sign in
+  </button>
                       )}
                     </div>
                   </div>
