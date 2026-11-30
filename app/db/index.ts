@@ -1,8 +1,17 @@
-import { env } from 'cloudflare:workers';
+const cloudflareEnv: { DB?: D1Database } | undefined = process.env.VERCEL
+  ? undefined
+  : (await import('cloudflare:workers')).env;
 
 export function getD1(): D1Database {
-  if (!env.DB) throw new Error('Northstar database binding is unavailable.');
-  return env.DB;
+  if (process.env.VERCEL) {
+    throw new Error(
+      'Cloudflare D1 binding is unavailable on Vercel. Configure a Vercel-compatible database for production.',
+    );
+  }
+  if (!cloudflareEnv?.DB) {
+    throw new Error('Northstar database binding is unavailable.');
+  }
+  return cloudflareEnv.DB;
 }
 
 export async function ensureSchema(db: D1Database) {
@@ -129,6 +138,6 @@ export async function ensureSchema(db: D1Database) {
       text TEXT NOT NULL,
       created_at INTEGER NOT NULL
     )`),
-    db.prepare(`CREATE INDEX IF NOT EXISTS idx_coach_messages_user_time ON coach_messages (user_id, created_at)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_coach_messages_user_time ON coach_messages (user_id, created_at)'),
   ]);
 }
