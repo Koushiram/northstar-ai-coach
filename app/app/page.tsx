@@ -93,86 +93,6 @@ function WheelSelect({
   options: number[];
   suffix: string;
 }) {
-  if (authReady && !viewer) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 text-foreground">
-        <Card className="apple-glass-card w-full max-w-md rounded-2xl border p-2">
-          <CardHeader className="space-y-2 pb-4">
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              <Sparkles className="size-4 text-primary" />
-              Northstar AI Coach
-            </div>
-            <CardTitle className="text-2xl font-semibold tracking-tight">
-              {authMode === 'signup' ? 'Create your account' : 'Welcome back'}
-            </CardTitle>
-            <CardDescription>
-              {authMode === 'signup'
-                ? 'Start fresh with your own personal coaching workspace.'
-                : 'Sign in to open your personal workspace.'}
-            </CardDescription>
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 pt-1">
-              <button
-                type="button"
-                onClick={() => { setAuthMode('signup'); setAuthError(''); }}
-                className={`rounded-lg py-1.5 text-sm font-medium transition ${authMode === 'signup' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Create new account
-              </button>
-              <button
-                type="button"
-                onClick={() => { setAuthMode('signin'); setAuthError(''); }}
-                className={`rounded-lg py-1.5 text-sm font-medium transition ${authMode === 'signin' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Sign in
-              </button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleLocalAuthSubmit} className="space-y-4">
-              {authMode === 'signup' && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Full name</label>
-                  <Input
-                    type="text"
-                    placeholder="Enter your name"
-                    value={authName}
-                    onChange={(e) => setAuthName(e.target.value)}
-                    required
-                  />
-                </div>
-              )}
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium">Email</label>
-                <Input
-                  type="email"
-                  placeholder="you@example.com"
-                  value={authEmail}
-                  onChange={(e) => setAuthEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium">Password</label>
-                <Input
-                  type="password"
-                  placeholder="Enter a password"
-                  value={authPassword}
-                  onChange={(e) => setAuthPassword(e.target.value)}
-                />
-              </div>
-              {authError && (
-                <p className="text-sm text-destructive">{authError}</p>
-              )}
-              <Button type="submit" className="w-full">
-                {authMode === 'signup' ? 'Create new account' : 'Sign in'}
-                <ArrowRight className="ml-1.5 size-4" />
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-gradient-to-b from-muted/50 via-background to-muted/50 shadow-inner">
@@ -1128,6 +1048,87 @@ export default function Home() {
     .filter((l) => l.kind === "meal" && l.logDate === todayKey)
     .reduce((s, l) => s + (l.proteinGrams ?? 0), 0);
   const weekWorkouts = healthLogs.filter((l) => l.kind === "workout").slice(0, 7).length;
+
+if (authReady && !viewer) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 text-foreground">
+        <Card className="apple-glass-card w-full max-w-md rounded-2xl border p-2">
+          <CardHeader className="space-y-2 pb-4">
+            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <Sparkles className="size-4 text-primary" />
+              Northstar AI Coach
+            </div>
+            <CardTitle className="text-2xl font-semibold tracking-tight">
+              {authMode === 'signup' ? 'Create your account' : 'Welcome back'}
+            </CardTitle>
+            <CardDescription>
+              {authMode === 'signup'
+                ? 'Start fresh with your own personal coaching workspace.'
+                : 'Sign in to open your personal workspace.'}
+            </CardDescription>
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 pt-1">
+              <button
+                type="button"
+                onClick={() => { setAuthMode('signup'); setAuthError(''); }}
+                className={`rounded-lg py-1.5 text-sm font-medium transition ${authMode === 'signup' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                Create new account
+              </button>
+              <button
+                type="button"
+                onClick={() => { setAuthMode('signin'); setAuthError(''); }}
+                className={`rounded-lg py-1.5 text-sm font-medium transition ${authMode === 'signin' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                Sign in
+              </button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLocalAuthSubmit} className="space-y-4">
+              {authMode === 'signup' && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Full name</label>
+                  <Input
+                    type="text"
+                    placeholder="Enter your name"
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium">Email</label>
+                <Input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium">Password</label>
+                <Input
+                  type="password"
+                  placeholder="Enter a password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                />
+              </div>
+              {authError && (
+                <p className="text-sm text-destructive">{authError}</p>
+              )}
+              <Button type="submit" className="w-full">
+                {authMode === 'signup' ? 'Create new account' : 'Sign in'}
+                <ArrowRight className="ml-1.5 size-4" />
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-background text-foreground">
