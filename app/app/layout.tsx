@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
   title: 'Northstar — Your personal AI coach',
   description: 'A calm, adaptive command centre for your priorities, time, money, and wellbeing.',
+  icons: {
+    icon: '/northstar-logo.png',
+    shortcut: '/northstar-logo.png',
+    apple: '/northstar-logo.png',
+  },
   openGraph: {
     title: 'Northstar — Your personal AI coach',
     description: 'Plan your priorities, time, money, and wellbeing.',
